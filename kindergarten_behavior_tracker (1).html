@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kinderwarts — Magical Behavior & Owl Post Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Magical Headers) & Inter (Clean UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        magic: ['Cinzel', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth scrolling and parchment-inspired mobile feel */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .font-magic {
+            font-family: 'Cinzel', serif;
+        }
+        .parchment-bg {
+            background-color: #faf6ec;
+            background-image: radial-gradient(rgba(180, 138, 60, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle slide-up animation for bottom sheets */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#1c1624] text-stone-800 antialiased selection:bg-amber-200 selection:text-stone-900">
+
+    <!-- Main Mobile-First App Shell -->
+    <div class="min-h-screen max-w-lg mx-auto parchment-bg shadow-2xl flex flex-col relative pb-24 sm:my-4 sm:rounded-3xl sm:overflow-hidden sm:border-2 sm:border-amber-700/30">
+
+        <!-- Sticky Top Header (Great Hall Burgundy & Gold) -->
+        <header class="sticky top-0 z-30 bg-[#4a1019] text-amber-50 border-b-2 border-amber-500/60 px-4 py-3.5 flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-[#3b0b12] flex items-center justify-center shadow-inner text-xl border border-amber-200/80">
+                    ⚡
+                </div>
+                <div>
+                    <h1 class="text-base font-magic font-bold text-amber-200 tracking-wide leading-tight">Kinderwarts</h1>
+                    <p id="header-subtitle" class="text-[11px] font-medium text-amber-100/80">Great Hall • Room 104</p>
+                </div>
+            </div>
+            <!-- Quick Whole-Class Action Button -->
+            <button id="whole-class-btn" onclick="openWholeClassModal()" class="flex items-center gap-1.5 bg-amber-400/20 hover:bg-amber-400/30 active:scale-95 text-amber-200 border border-amber-400/50 px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm">
+                <span>🏆</span>
+                <span>All Houses</span>
+            </button>
+        </header>
+
+        <!-- Toast Notification Banner (No alert() used) -->
+        <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+            <div class="bg-[#23192d] text-amber-50 border border-amber-500/40 px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 pointer-events-auto">
+                <div class="flex items-center gap-2.5 text-sm font-medium">
+                    <span id="toast-icon">⚡</span>
+                    <span id="toast-message">House points awarded!</span>
+                </div>
+                <button id="toast-undo-btn" onclick="undoLastAction()" class="hidden text-xs font-bold text-amber-300 hover:text-amber-200 bg-white/10 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
+                    Undo
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: QUICK TRACK (HOME)                  -->
+        <!-- ========================================== -->
+        <main id="view-track" class="flex-1 p-4 space-y-4">
+            <!-- Mini House Cup Standings Bar -->
+            <div class="bg-white/90 border border-amber-900/15 rounded-2xl p-2.5 shadow-sm">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <span class="text-[11px] font-magic font-bold uppercase tracking-wider text-[#5c1622]">🏆 House Cup Points</span>
+                    <span class="text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-lg" id="today-total-badge">0 today</span>
+                </div>
+                <div id="mini-house-cup" class="grid grid-cols-4 gap-1.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Quick Search & Filter Row -->
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="student-search" oninput="renderStudentGrid()" placeholder="Find young wizard..." class="w-full bg-white border border-amber-900/20 rounded-2xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 transition">
+                </div>
+                <button onclick="toggleQuickMode()" id="quick-mode-btn" class="bg-white border border-amber-900/20 text-stone-700 px-3 py-2.5 rounded-2xl text-xs font-bold hover:bg-amber-50 active:scale-95 transition whitespace-nowrap">
+                    Tap: Spellbook
+                </button>
+            </div>
+
+            <!-- Helper Tip Banner -->
+            <div class="bg-amber-100/60 border border-amber-300/60 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+                <p id="track-tip" class="text-xs text-stone-800 font-medium">
+                    Tap a wizard to award <span class="font-bold text-emerald-800">House Points</span> or a <span class="font-bold text-amber-800">Spell to Practice</span>.
+                </p>
+            </div>
+
+            <!-- Student Grid (Thumb-friendly 2-column mobile grid) -->
+            <div id="student-grid" class="grid grid-cols-2 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: PROGRESS & HOUSE CUP                -->
+        <!-- ========================================== -->
+        <main id="view-progress" class="hidden flex-1 p-4 space-y-4">
+            <!-- Student Selector & Timeframe -->
+            <div class="bg-white rounded-2xl p-3.5 border border-amber-900/15 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="progress-student-select" class="text-xs font-magic font-bold uppercase tracking-wider text-[#5c1622]">Wizard Chronicle</label>
+                    <select id="progress-timeframe" onchange="renderProgressView()" class="text-xs font-semibold bg-amber-50 text-stone-700 border border-amber-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="year" selected>Full Hogwarts Year</option>
+                    </select>
+                </div>
+                <select id="progress-student-select" onchange="renderProgressView()" class="w-full bg-[#faf6ec] border border-amber-900/20 rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3 text-center">
+                    <p class="text-2xl font-extrabold text-emerald-800" id="stat-glows">0</p>
+                    <p class="text-[11px] font-bold text-emerald-700 mt-0.5">⚡ House Pts</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 text-center">
+                    <p class="text-2xl font-extrabold text-amber-800" id="stat-grows">0</p>
+                    <p class="text-[11px] font-bold text-amber-700 mt-0.5">🪄 Practice</p>
+                </div>
+                <div class="bg-[#4a1019]/10 border border-[#4a1019]/20 rounded-2xl p-3 text-center">
+                    <p class="text-2xl font-extrabold text-[#5c1622]" id="stat-ratio">0%</p>
+                    <p class="text-[11px] font-bold text-[#5c1622] mt-0.5">Magic Ratio</p>
+                </div>
+            </div>
+
+            <!-- Monthly Trend Chart (School Year Progress) -->
+            <div class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-magic font-bold text-[#4a1019]">Yearly Magic Trend</h2>
+                    <div class="flex items-center gap-3 text-[11px] font-semibold">
+                        <span class="flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Points</span>
+                        <span class="flex items-center gap-1 text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Practice</span>
+                    </div>
+                </div>
+                <div id="yearly-chart" class="flex items-end justify-between gap-2 h-32 pt-4 px-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Top Behaviors Breakdown -->
+            <div class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <h2 class="text-sm font-magic font-bold text-[#4a1019]">Most Cast Deeds & Spells</h2>
+                <div id="behavior-breakdown" class="space-y-2.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Recent Timeline Log -->
+            <div class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <h2 class="text-sm font-magic font-bold text-[#4a1019]">Marauder's Log</h2>
+                <div id="recent-logs-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: OWL POST (PARENT HUB)               -->
+        <!-- ========================================== -->
+        <main id="view-parents" class="hidden flex-1 p-4 space-y-4">
+            <div class="bg-gradient-to-br from-[#4a1019] to-[#2c1528] text-amber-50 rounded-2xl p-4 shadow-md border border-amber-500/40 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-magic font-bold text-amber-200 flex items-center gap-1.5">🦉 Owl Post</h2>
+                    <span class="text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30 px-2.5 py-1 rounded-full" id="sent-counter">0 owls sent</span>
+                </div>
+                <p class="text-xs text-amber-100/90 leading-relaxed">
+                    Auto-drafted magical updates from your logs. Tap <strong>Copy Owl Post</strong> to paste straight into Remind, Seesaw, ClassDojo, or text!
+                </p>
+            </div>
+
+            <!-- Report Type Toggle -->
+            <div class="flex bg-amber-900/10 p-1 rounded-2xl">
+                <button id="report-daily-btn" onclick="setParentReportMode('daily')" class="flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#4a1019] shadow-sm transition">
+                    Daily Owl
+                </button>
+                <button id="report-weekly-btn" onclick="setParentReportMode('weekly')" class="flex-1 py-2 text-xs font-bold rounded-xl text-stone-600 hover:text-stone-900 transition">
+                    Weekly Scroll
+                </button>
+            </div>
+
+            <!-- Parent Cards List -->
+            <div id="parent-cards-list" class="space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: SORTING HAT & ROSTER SETUP          -->
+        <!-- ========================================== -->
+        <main id="view-setup" class="hidden flex-1 p-4 space-y-5">
+            <!-- Add Student Section (Sorting Hat) -->
+            <section class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <h2 class="text-sm font-magic font-bold text-[#4a1019]">🎩 Sorting Hat — Add Wizard</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="new-student-name" placeholder="Student first name..." class="bg-[#faf6ec] border border-amber-900/20 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                    <input type="text" id="new-student-parent" placeholder="Parent name (opt)" class="bg-[#faf6ec] border border-amber-900/20 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                </div>
+                <select id="new-student-house" class="w-full bg-[#faf6ec] border border-amber-900/20 rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                    <option value="AUTO">🎩 Let the Sorting Hat Choose!</option>
+                    <option value="gryffindor">🦁 Gryffindor (Brave & Kind)</option>
+                    <option value="hufflepuff">🦡 Hufflepuff (Helpful & Fair)</option>
+                    <option value="ravenclaw">🦅 Ravenclaw (Curious & Wise)</option>
+                    <option value="slytherin">🐍 Slytherin (Clever & Determined)</option>
+                </select>
+                <button onclick="addStudent()" class="w-full bg-[#4a1019] hover:bg-[#5e1520] active:scale-[0.98] text-amber-200 font-bold py-2.5 rounded-xl text-sm transition shadow-sm border border-amber-500/40">
+                    ✨ Sort into Class
+                </button>
+            </section>
+
+            <!-- Current Roster -->
+            <section class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-magic font-bold text-[#4a1019]">Hogwarts Roster</h2>
+                    <span id="roster-count" class="text-xs font-semibold text-stone-500">0 wizards</span>
+                </div>
+                <div id="roster-list" class="divide-y divide-amber-900/10">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- Customize Behaviors -->
+            <section class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <h2 class="text-sm font-magic font-bold text-[#4a1019]">Add Custom Deed or Spell</h2>
+                <div class="flex gap-2">
+                    <select id="new-behavior-type" class="bg-[#faf6ec] border border-amber-900/20 rounded-xl px-2.5 py-2.5 text-xs font-bold text-stone-700 focus:outline-none">
+                        <option value="glow">⚡ House Pt</option>
+                        <option value="grow">🪄 Practice</option>
+                    </select>
+                    <input type="text" id="new-behavior-label" placeholder="e.g., Quiet Hallway" class="flex-1 bg-[#faf6ec] border border-amber-900/20 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+                    <button onclick="addBehaviorTag()" class="bg-[#23192d] hover:bg-stone-900 active:scale-95 text-amber-200 px-4 rounded-xl text-xs font-bold transition">
+                        Add
+                    </button>
+                </div>
+            </section>
+
+            <!-- Device Storage, Backups & Start Fresh -->
+            <section class="bg-white rounded-2xl p-4 border border-amber-900/15 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-magic font-bold text-[#4a1019]">🔒 Device Storage & Backups</h2>
+                    <span id="storage-status-badge" class="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">Auto-Saved Locally</span>
+                </div>
+                <p class="text-xs text-stone-500 leading-relaxed">
+                    Your roster, House Points, and logs stay private on this device and save automatically. Export a backup anytime for end-of-year records or switching phones.
+                </p>
+
+                <!-- Export & Import Actions -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJSON()" class="bg-[#faf6ec] hover:bg-amber-50 active:scale-[0.98] text-stone-800 border border-amber-900/20 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <span>💾</span>
+                        <span>Backup (.JSON)</span>
+                    </button>
+                    <button onclick="exportLogsCSV()" class="bg-[#faf6ec] hover:bg-amber-50 active:scale-[0.98] text-stone-800 border border-amber-900/20 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <span>📊</span>
+                        <span>Export (.CSV)</span>
+                    </button>
+                </div>
+
+                <input type="file" id="import-backup-input" accept=".json" class="hidden" onchange="handleImportBackup(event)">
+                <button onclick="triggerImportBackup()" class="w-full bg-stone-100 hover:bg-stone-200 active:scale-[0.98] text-stone-700 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                    <span>📂</span>
+                    <span>Restore from Backup (.JSON)</span>
+                </button>
+
+                <!-- Start Fresh / Clear Sample Data -->
+                <div class="pt-2 border-t border-amber-900/10">
+                    <button onclick="openResetModal()" class="w-full bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-800 border border-rose-200 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <span>🧹</span>
+                        <span>Start Fresh / Clear Sample Data</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- STICKY BOTTOM NAVIGATION BAR               -->
+        <!-- ========================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-[#fffdf7]/95 backdrop-blur-md border-t border-amber-900/15 px-2 py-2 z-30 sm:rounded-b-3xl">
+            <div class="grid grid-cols-4 gap-1">
+                <button onclick="switchTab('track')" id="nav-track" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#5c1622] bg-amber-100/80 transition">
+                    <span class="text-lg leading-none">⚡</span>
+                    <span class="text-[11px] font-bold mt-1">Great Hall</span>
+                </button>
+                <button onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+                    <span class="text-lg leading-none">🏆</span>
+                    <span class="text-[11px] font-semibold mt-1">House Cup</span>
+                </button>
+                <button onclick="switchTab('parents')" id="nav-parents" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+                    <span class="text-lg leading-none">🦉</span>
+                    <span class="text-[11px] font-semibold mt-1">Owl Post</span>
+                </button>
+                <button onclick="switchTab('setup')" id="nav-setup" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-stone-500 hover:text-stone-800 transition">
+                    <span class="text-lg leading-none">🎩</span>
+                    <span class="text-[11px] font-semibold mt-1">Sorting</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM SHEET MODAL: QUICK LOG SPELLBOOK    -->
+        <!-- ========================================== -->
+        <div id="log-modal" class="hidden fixed inset-0 z-40 flex items-end justify-center bg-[#1c1624]/60 backdrop-blur-[2px]" onclick="closeLogModal(event)">
+            <div class="w-full max-w-lg bg-[#faf6ec] border-t-2 border-amber-500/60 rounded-t-3xl p-5 pb-8 shadow-2xl animate-slide-up max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()">
+                <!-- Drag Handle -->
+                <div class="w-10 h-1.5 bg-amber-900/20 rounded-full mx-auto mb-4"></div>
+
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="modal-avatar" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-sm"></div>
+                        <div>
+                            <h3 id="modal-student-name" class="text-lg font-magic font-bold text-[#4a1019] leading-tight">Wizard Name</h3>
+                            <p id="modal-student-sub" class="text-xs font-medium text-stone-500">Tap a magical deed to log</p>
+                        </div>
+                    </div>
+                    <button onclick="closeLogModal()" class="w-8 h-8 rounded-full bg-amber-900/10 text-stone-600 hover:bg-amber-900/20 flex items-center justify-center font-bold">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Optional Quick Note (Voice-to-Text friendly on mobile) -->
+                <div class="mb-4">
+                    <input type="text" id="log-quick-note" placeholder="Optional quill note (e.g., during story circle)..." class="w-full bg-white border border-amber-900/20 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                </div>
+
+                <!-- House Points (Positive) Grid -->
+                <div class="mb-4">
+                    <p class="text-xs font-magic font-bold uppercase tracking-wider text-emerald-800 mb-2">⚡ Award House Points</p>
+                    <div id="modal-glows-grid" class="grid grid-cols-2 gap-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Spells to Practice (Needs Reminder) Grid -->
+                <div id="modal-grows-section">
+                    <p class="text-xs font-magic font-bold uppercase tracking-wider text-amber-800 mb-2">🪄 Spells to Practice</p>
+                    <div id="modal-grows-grid" class="grid grid-cols-2 gap-2">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL: START FRESH / CLEAR DATA CONFIRM    -->
+        <!-- ========================================== -->
+        <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1c1624]/65 backdrop-blur-[2px] p-4" onclick="closeResetModal(event)">
+            <div class="w-full max-w-md bg-[#faf6ec] border-2 border-amber-500/50 rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4" onclick="event.stopPropagation()">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-magic font-bold text-[#4a1019]">🧹 Start Fresh</h3>
+                        <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                            Choose how you want to reset Kinderwarts. Tip: Export a <strong>.JSON backup</strong> first if you want to keep your current records!
+                        </p>
+                    </div>
+                    <button onclick="closeResetModal()" class="w-8 h-8 rounded-full bg-amber-900/10 text-stone-600 hover:bg-amber-900/20 flex items-center justify-center font-bold shrink-0">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <button onclick="confirmStartFresh('all')" class="w-full bg-[#4a1019] hover:bg-[#5e1520] active:scale-[0.98] text-amber-200 border border-amber-500/40 font-bold py-3 px-4 rounded-2xl text-xs text-left transition shadow-sm">
+                        <div class="text-sm">✨ Clear Sample Class & All Logs</div>
+                        <div class="text-[11px] font-normal text-amber-100/80 mt-0.5">Empties the roster so you can sort your real students.</div>
+                    </button>
+
+                    <button onclick="confirmStartFresh('logsOnly')" class="w-full bg-white hover:bg-amber-50 active:scale-[0.98] text-stone-800 border border-amber-900/20 font-bold py-3 px-4 rounded-2xl text-xs text-left transition">
+                        <div class="text-sm">📜 Keep Roster, Clear Points & Logs Only</div>
+                        <div class="text-[11px] font-normal text-stone-500 mt-0.5">Resets House Cup to 0 while keeping your student list.</div>
+                    </button>
+
+                    <button onclick="closeResetModal()" class="w-full bg-stone-200/80 hover:bg-stone-200 active:scale-[0.98] text-stone-700 font-bold py-2.5 rounded-2xl text-xs transition">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC                          -->
+    <!-- ========================================== -->
+    <script>
+        /**
+         * Kinderwarts In-Memory State
+         * Pre-populated with Kindergarten wizards sorted into the 4 Hogwarts Houses.
+         */
+        const HOUSES = {
+            gryffindor: {
+                id: 'gryffindor',
+                name: 'Gryffindor',
+                emoji: '🦁',
+                badgeBg: 'bg-red-100 text-red-900 border-red-200',
+                pillBg: 'bg-red-50 text-red-800',
+                cupBg: 'bg-red-50 border-red-200 text-red-900'
+            },
+            hufflepuff: {
+                id: 'hufflepuff',
+                name: 'Hufflepuff',
+                emoji: '🦡',
+                badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+                pillBg: 'bg-amber-50 text-amber-800',
+                cupBg: 'bg-amber-50 border-amber-300 text-amber-900'
+            },
+            ravenclaw: {
+                id: 'ravenclaw',
+                name: 'Ravenclaw',
+                emoji: '🦅',
+                badgeBg: 'bg-blue-100 text-blue-900 border-blue-200',
+                pillBg: 'bg-blue-50 text-blue-800',
+                cupBg: 'bg-blue-50 border-blue-200 text-blue-900'
+            },
+            slytherin: {
+                id: 'slytherin',
+                name: 'Slytherin',
+                emoji: '🐍',
+                badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                pillBg: 'bg-emerald-50 text-emerald-800',
+                cupBg: 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            }
+        };
+
+        const HOUSE_KEYS = Object.keys(HOUSES);
+        const STORAGE_KEY = 'kinderwarts_classroom_data_v1';
+
+        let state = {
+            activeTab: 'track',
+            quickTapMode: 'menu', // 'menu' opens Spellbook bottom sheet; 'instantGlow' gives instant +1 House Point
+            parentReportMode: 'daily', // 'daily' or 'weekly'
+            selectedStudentIdForModal: null, // null or 'ALL' for all houses
+            lastLoggedIds: [], // supports Undo toast
+            sentParentToday: {}, // { studentId: true }
+            students: [
+                { id: 's1', name: 'Maya', parentName: 'Sarah', house: 'gryffindor' },
+                { id: 's2', name: 'Leo', parentName: 'David', house: 'hufflepuff' },
+                { id: 's3', name: 'Sofia', parentName: 'Elena', house: 'ravenclaw' },
+                { id: 's4', name: 'Noah', parentName: 'Marcus', house: 'slytherin' },
+                { id: 's5', name: 'Ava', parentName: 'Jessica', house: 'gryffindor' },
+                { id: 's6', name: 'Liam', parentName: 'Chris', house: 'hufflepuff' },
+                { id: 's7', name: 'Chloe', parentName: 'Hannah', house: 'ravenclaw' },
+                { id: 's8', name: 'Mateo', parentName: 'Carlos', house: 'slytherin' }
+            ],
+            behaviors: [
+                // House Points (Glows)
+                { id: 'b1', type: 'glow', emoji: '👂', label: 'Owl Listening' },
+                { id: 'b2', type: 'glow', emoji: '💛', label: 'Hufflepuff Kindness' },
+                { id: 'b3', type: 'glow', emoji: '✨', label: 'Magical Helper' },
+                { id: 'b4', type: 'glow', emoji: '🧹', label: 'Nimbus Tidy-Up' },
+                { id: 'b5', type: 'glow', emoji: '📖', label: 'Ravenclaw Focus' },
+                { id: 'b6', type: 'glow', emoji: '🤫', label: 'Invisibility Line' },
+                // Spells to Practice (Grows)
+                { id: 'b7', type: 'grow', emoji: '🗣️', label: 'Quiet Voice Charm' },
+                { id: 'b8', type: 'grow', emoji: '✋', label: 'Safe Hands Spell' },
+                { id: 'b9', type: 'grow', emoji: '⏳', label: 'Time-Turner Patience' },
+                { id: 'b10', type: 'grow', emoji: '🪑', label: 'Great Hall Sitting' },
+                { id: 'b11', type: 'grow', emoji: '🫧', label: 'Calm Breathing Potion' },
+                { id: 'b12', type: 'grow', emoji: '🧭', label: 'Following Directions' }
+            ],
+            logs: []
+        };
+
+        /**
+         * Generate realistic historical mock logs across Sep, Oct, Nov, and Today
+         * so yearly progress charts and parent summaries look alive immediately.
+         */
+        function seedInitialLogs() {
+            const now = new Date();
+            const monthsBack = [
+                { label: 'Sep', daysAgo: 85 },
+                { label: 'Oct', daysAgo: 55 },
+                { label: 'Nov', daysAgo: 25 },
+                { label: 'Dec', daysAgo: 3 }
+            ];
+
+            let logCounter = 1;
+            const glows = state.behaviors.filter(b => b.type === 'glow');
+            const grows = state.behaviors.filter(b => b.type === 'grow');
+
+            // Historical monthly entries for realistic trendlines
+            state.students.forEach((student, idx) => {
+                monthsBack.forEach((m, mIdx) => {
+                    // Slight upward growth trend across the school year
+                    const glowCount = 3 + ((idx + mIdx) % 4) + mIdx;
+                    const growCount = Math.max(1, 3 - Math.floor(mIdx / 2) + (idx % 2));
+
+                    for (let i = 0; i < glowCount; i++) {
+                        const d = new Date(now.getTime() - (m.daysAgo - i) * 86400000);
+                        const b = glows[(idx + i + mIdx) % glows.length];
+                        state.logs.push({
+                            id: 'log_' + (logCounter++),
+                            studentId: student.id,
+                            behaviorId: b.id,
+                            type: 'glow',
+                            label: b.label,
+                            emoji: b.emoji,
+                            note: '',
+                            timestamp: d.toISOString(),
+                            monthLabel: m.label
+                        });
+                    }
+                    for (let j = 0; j < growCount; j++) {
+                        const d = new Date(now.getTime() - (m.daysAgo - j) * 86400000);
+                        const b = grows[(idx + j) % grows.length];
+                        state.logs.push({
+                            id: 'log_' + (logCounter++),
+                            studentId: student.id,
+                            behaviorId: b.id,
+                            type: 'grow',
+                            label: b.label,
+                            emoji: b.emoji,
+                            note: '',
+                            timestamp: d.toISOString(),
+                            monthLabel: m.label
+                        });
+                    }
+                });
+            });
+
+            // A few fresh entries from TODAY so the Great Hall shows active House Points
+            const todaySeeds = [
+                { s: 's1', b: 'b2', note: 'Shared crayons like a true friend!' },
+                { s: 's1', b: 'b1', note: '' },
+                { s: 's2', b: 'b3', note: 'Helped stack chairs in the Great Hall.' },
+                { s: 's2', b: 'b9', note: 'Practicing waiting in line.' },
+                { s: 's3', b: 'b5', note: 'Worked so hard on letter spells!' },
+                { s: 's4', b: 'b7', note: 'Excited during storytime.' },
+                { s: 's4', b: 'b4', note: 'Zoomed through cleanup on a broomstick!' },
+                { s: 's5', b: 'b1', note: '' }
+            ];
+
+            todaySeeds.forEach((seed, idx) => {
+                const b = state.behaviors.find(x => x.id === seed.b);
+                const d = new Date(now.getTime() - (idx + 1) * 18 * 60000);
+                state.logs.push({
+                    id: 'log_' + (logCounter++),
+                    studentId: seed.s,
+                    behaviorId: b.id,
+                    type: b.type,
+                    label: b.label,
+                    emoji: b.emoji,
+                    note: seed.note,
+                    timestamp: d.toISOString(),
+                    monthLabel: 'Dec'
+                });
+            });
+        }
+
+        // ==========================================
+        // LOCAL STORAGE PERSISTENCE & BACKUPS
+        // ==========================================
+        function getTodayDateKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function saveStateToDevice() {
+            try {
+                const payload = {
+                    version: 1,
+                    savedAt: new Date().toISOString(),
+                    sentDate: getTodayDateKey(),
+                    students: state.students,
+                    behaviors: state.behaviors,
+                    logs: state.logs,
+                    sentParentToday: state.sentParentToday
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.error('Could not save to localStorage:', err);
+                showToast('Device storage full or unavailable', '⚠️', false);
+            }
+        }
+
+        function loadStateFromDevice() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.logs)) {
+                    return false;
+                }
+                state.students = parsed.students;
+                if (Array.isArray(parsed.behaviors) && parsed.behaviors.length > 0) {
+                    state.behaviors = parsed.behaviors;
+                }
+                state.logs = parsed.logs;
+                // Only keep "Sent" checkmarks if they were marked today
+                state.sentParentToday = (parsed.sentDate === getTodayDateKey() && parsed.sentParentToday)
+                    ? parsed.sentParentToday
+                    : {};
+                return true;
+            } catch (err) {
+                console.error('Could not load saved data:', err);
+                return false;
+            }
+        }
+
+        function triggerFileDownload(filename, content, mimeType) {
+            try {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('Download failed:', err);
+                showToast('Could not download file on this browser', '⚠️', false);
+            }
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                app: 'Kinderwarts',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                students: state.students,
+                behaviors: state.behaviors,
+                logs: state.logs
+            };
+            const filename = `kinderwarts-backup-${getTodayDateKey()}.json`;
+            triggerFileDownload(filename, JSON.stringify(payload, null, 2), 'application/json');
+            showToast('Backup file downloaded!', '💾', false);
+        }
+
+        function exportLogsCSV() {
+            const escapeCSV = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+            const headers = ['Date', 'Time', 'Student', 'House', 'Category', 'Deed / Spell', 'Note'];
+            const rows = state.logs.map(log => {
+                const st = state.students.find(s => s.id === log.studentId);
+                const house = st ? getStudentHouse(st).name : '';
+                const d = new Date(log.timestamp);
+                const dateStr = d.toLocaleDateString();
+                const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                const category = log.type === 'glow' ? 'House Point' : 'Spell to Practice';
+                return [
+                    dateStr,
+                    timeStr,
+                    st ? st.name : 'Former Student',
+                    house,
+                    category,
+                    log.label,
+                    log.note || ''
+                ].map(escapeCSV).join(',');
+            });
+
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const filename = `kinderwarts-logs-${getTodayDateKey()}.csv`;
+            triggerFileDownload(filename, csvContent, 'text/csv;charset=utf-8;');
+            showToast('Spreadsheet (.CSV) exported!', '📊', false);
+        }
+
+        function triggerImportBackup() {
+            const input = document.getElementById('import-backup-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleImportBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.logs)) {
+                        showToast('Invalid Kinderwarts backup file', '⚠️', false);
+                        return;
+                    }
+                    state.students = parsed.students;
+                    if (Array.isArray(parsed.behaviors) && parsed.behaviors.length > 0) {
+                        state.behaviors = parsed.behaviors;
+                    }
+                    state.logs = parsed.logs;
+                    state.sentParentToday = {};
+                    state.lastLoggedIds = [];
+                    saveStateToDevice();
+                    renderAll();
+                    showToast(`Restored ${state.students.length} wizards & ${state.logs.length} logs!`, '📂', false);
+                } catch (err) {
+                    console.error('Import failed:', err);
+                    showToast('Could not read backup file', '⚠️', false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmStartFresh(mode) {
+            if (mode === 'all') {
+                state.students = [];
+                state.logs = [];
+                state.sentParentToday = {};
+                state.lastLoggedIds = [];
+                saveStateToDevice();
+                closeResetModal();
+                renderAll();
+                showToast('Fresh start! Add your real students below.', '✨', false);
+            } else if (mode === 'logsOnly') {
+                state.logs = [];
+                state.sentParentToday = {};
+                state.lastLoggedIds = [];
+                saveStateToDevice();
+                closeResetModal();
+                renderAll();
+                showToast('House Cup & logs reset to 0!', '📜', false);
+            }
+        }
+
+        // ==========================================
+        // UTILITY HELPERS
+        // ==========================================
+        function getStudentHouse(student) {
+            return HOUSES[student.house] || HOUSES.gryffindor;
+        }
+
+        // ==========================================
+        // UTILITY HELPERS
+        // ==========================================
+        function isToday(isoString) {
+            const d = new Date(isoString);
+            const today = new Date();
+            return d.getDate() === today.getDate() &&
+                   d.getMonth() === today.getMonth() &&
+                   d.getFullYear() === today.getFullYear();
+        }
+
+        function isThisWeek(isoString) {
+            const d = new Date(isoString);
+            const now = new Date();
+            const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+            return diffDays <= 7;
+        }
+
+        function formatTime(isoString) {
+            const d = new Date(isoString);
+            if (isToday(isoString)) {
+                return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            }
+            return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+
+        let toastTimer = null;
+        function showToast(message, icon = '✅', showUndo = false) {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            const undoBtn = document.getElementById('toast-undo-btn');
+
+            msgEl.textContent = message;
+            iconEl.textContent = icon;
+            if (showUndo) {
+                undoBtn.classList.remove('hidden');
+            } else {
+                undoBtn.classList.add('hidden');
+            }
+
+            container.classList.remove('opacity-0', '-translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('opacity-0', '-translate-y-4');
+                container.classList.remove('opacity-100', 'translate-y-0');
+            }, 3500);
+        }
+
+        function undoLastAction() {
+            if (!state.lastLoggedIds.length) return;
+            state.logs = state.logs.filter(l => !state.lastLoggedIds.includes(l.id));
+            state.lastLoggedIds = [];
+            saveStateToDevice();
+            showToast('Undid last entry', '↩️', false);
+            renderAll();
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const tabs = ['track', 'progress', 'parents', 'setup'];
+            tabs.forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    navBtn.classList.add('text-[#5c1622]', 'bg-amber-100/80');
+                    navBtn.classList.remove('text-stone-500');
+                } else {
+                    view.classList.add('hidden');
+                    navBtn.classList.remove('text-[#5c1622]', 'bg-amber-100/80');
+                    navBtn.classList.add('text-stone-500');
+                }
+            });
+
+            if (tabName === 'track') renderStudentGrid();
+            if (tabName === 'progress') renderProgressView();
+            if (tabName === 'parents') renderParentHub();
+            if (tabName === 'setup') renderSetupView();
+        }
+
+        // ==========================================
+        // TAB 1: GREAT HALL (QUICK TRACK)
+        // ==========================================
+        function toggleQuickMode() {
+            const btn = document.getElementById('quick-mode-btn');
+            const tip = document.getElementById('track-tip');
+            if (state.quickTapMode === 'menu') {
+                state.quickTapMode = 'instantGlow';
+                btn.textContent = 'Tap: +1 ⚡';
+                btn.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                btn.classList.remove('bg-white', 'text-stone-700', 'border-amber-900/20');
+                tip.innerHTML = '<strong>Rapid Wand Mode:</strong> 1 tap awards +1 ⚡ House Point! Great for lining up.';
+            } else {
+                state.quickTapMode = 'menu';
+                btn.textContent = 'Tap: Spellbook';
+                btn.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+                btn.classList.add('bg-white', 'text-stone-700', 'border-amber-900/20');
+                tip.innerHTML = 'Tap a wizard to award <span class="font-bold text-emerald-800">House Points</span> or a <span class="font-bold text-amber-800">Spell to Practice</span>.';
+            }
+        }
+
+        function renderMiniHouseCup() {
+            const cupEl = document.getElementById('mini-house-cup');
+            const housePoints = { gryffindor: 0, hufflepuff: 0, ravenclaw: 0, slytherin: 0 };
+
+            state.logs.forEach(log => {
+                if (log.type === 'glow') {
+                    const st = state.students.find(s => s.id === log.studentId);
+                    if (st && housePoints[st.house] !== undefined) {
+                        housePoints[st.house]++;
+                    }
+                }
+            });
+
+            cupEl.innerHTML = HOUSE_KEYS.map(key => {
+                const h = HOUSES[key];
+                return `
+                    <div class="rounded-xl border px-1.5 py-1.5 text-center ${h.cupBg}">
+                        <div class="text-sm leading-none">${h.emoji}</div>
+                        <div class="text-xs font-extrabold mt-0.5">${housePoints[key]}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStudentGrid() {
+            renderMiniHouseCup();
+            const grid = document.getElementById('student-grid');
+            const search = (document.getElementById('student-search').value || '').toLowerCase().trim();
+            const todayLogs = state.logs.filter(l => isToday(l.timestamp));
+
+            document.getElementById('today-total-badge').textContent = `${todayLogs.length} today`;
+
+            const filtered = state.students.filter(s => s.name.toLowerCase().includes(search));
+
+            if (state.students.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 bg-white border border-amber-900/15 rounded-2xl p-6 text-center space-y-3 shadow-sm">
+                        <div class="text-3xl">🎩</div>
+                        <p class="text-sm font-bold text-stone-800">Your Great Hall is ready!</p>
+                        <p class="text-xs text-stone-500">Head to the Sorting tab to add your real Kindergarten students.</p>
+                        <button onclick="switchTab('setup')" class="bg-[#4a1019] hover:bg-[#5e1520] text-amber-200 border border-amber-500/40 font-bold px-4 py-2 rounded-xl text-xs transition">
+                            ✨ Sort My Class
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 text-center py-10 text-stone-400 text-sm">
+                        No young wizards found matching "${search}".
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(student => {
+                const house = getStudentHouse(student);
+                const sLogs = todayLogs.filter(l => l.studentId === student.id);
+                const glows = sLogs.filter(l => l.type === 'glow').length;
+                const grows = sLogs.filter(l => l.type === 'grow').length;
+
+                return `
+                    <button onclick="handleStudentTap('${student.id}')" class="group bg-white hover:border-amber-500 active:scale-[0.97] border border-amber-900/15 rounded-2xl p-3.5 text-left shadow-sm transition-all flex flex-col justify-between min-h-[116px]">
+                        <div class="flex items-start justify-between w-full">
+                            <div class="w-11 h-11 rounded-2xl border ${house.badgeBg} flex items-center justify-center text-2xl shadow-inner">
+                                ${house.emoji}
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                ${glows > 0 ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">⚡ ${glows}</span>` : ''}
+                                ${grows > 0 ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">🪄 ${grows}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="mt-2.5 w-full">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-stone-900 text-base truncate">${student.name}</span>
+                                <span class="text-stone-300 group-hover:text-amber-600 text-sm font-bold transition">+</span>
+                            </div>
+                            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-md mt-0.5 ${house.pillBg}">${house.name}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function handleStudentTap(studentId) {
+            if (state.quickTapMode === 'instantGlow') {
+                const student = state.students.find(s => s.id === studentId);
+                const defaultGlow = state.behaviors.find(b => b.type === 'glow');
+                if (student && defaultGlow) {
+                    logBehavior([studentId], defaultGlow.id, '');
+                }
+            } else {
+                openLogModal(studentId);
+            }
+        }
+
+        function openLogModal(studentId) {
+            state.selectedStudentIdForModal = studentId;
+            const student = state.students.find(s => s.id === studentId);
+            if (!student) return;
+            const house = getStudentHouse(student);
+
+            document.getElementById('modal-avatar').className = `w-11 h-11 rounded-2xl border flex items-center justify-center text-2xl shadow-sm ${house.badgeBg}`;
+            document.getElementById('modal-avatar').textContent = house.emoji;
+            document.getElementById('modal-student-name').textContent = student.name;
+            document.getElementById('modal-student-sub').textContent = `${house.name} • Tap a spell to log`;
+            document.getElementById('log-quick-note').value = '';
+            document.getElementById('modal-grows-section').classList.remove('hidden');
+
+            populateModalBehaviorButtons();
+            document.getElementById('log-modal').classList.remove('hidden');
+        }
+
+        function openWholeClassModal() {
+            state.selectedStudentIdForModal = 'ALL';
+            document.getElementById('modal-avatar').className = 'w-11 h-11 rounded-2xl border border-amber-300 flex items-center justify-center text-2xl shadow-sm bg-amber-100 text-amber-800';
+            document.getElementById('modal-avatar').textContent = '🏆';
+            document.getElementById('modal-student-name').textContent = `All Houses (${state.students.length})`;
+            document.getElementById('modal-student-sub').textContent = 'Award House Points to the whole class!';
+            document.getElementById('log-quick-note').value = '';
+            document.getElementById('modal-grows-section').classList.add('hidden');
+
+            populateModalBehaviorButtons();
+            document.getElementById('log-modal').classList.remove('hidden');
+        }
+
+        function populateModalBehaviorButtons() {
+            const glowsGrid = document.getElementById('modal-glows-grid');
+            const growsGrid = document.getElementById('modal-grows-grid');
+
+            const glows = state.behaviors.filter(b => b.type === 'glow');
+            const grows = state.behaviors.filter(b => b.type === 'grow');
+
+            glowsGrid.innerHTML = glows.map(b => `
+                <button onclick="confirmModalBehavior('${b.id}')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100 active:scale-95 border border-emerald-200/80 text-left transition">
+                    <span class="text-xl">${b.emoji}</span>
+                    <span class="text-xs font-bold text-emerald-900 leading-tight">${b.label}</span>
+                </button>
+            `).join('');
+
+            growsGrid.innerHTML = grows.map(b => `
+                <button onclick="confirmModalBehavior('${b.id}')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100 active:scale-95 border border-amber-200/80 text-left transition">
+                    <span class="text-xl">${b.emoji}</span>
+                    <span class="text-xs font-bold text-amber-900 leading-tight">${b.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function closeLogModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('log-modal').classList.add('hidden');
+        }
+
+        function confirmModalBehavior(behaviorId) {
+            const note = document.getElementById('log-quick-note').value.trim();
+            const targetIds = state.selectedStudentIdForModal === 'ALL'
+                ? state.students.map(s => s.id)
+                : [state.selectedStudentIdForModal];
+
+            logBehavior(targetIds, behaviorId, note);
+            closeLogModal();
+        }
+
+        function logBehavior(studentIds, behaviorId, note) {
+            const behavior = state.behaviors.find(b => b.id === behaviorId);
+            if (!behavior || !studentIds.length) return;
+
+            const now = new Date();
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const newIds = [];
+
+            studentIds.forEach(sId => {
+                const id = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                newIds.push(id);
+                state.logs.push({
+                    id,
+                    studentId: sId,
+                    behaviorId: behavior.id,
+                    type: behavior.type,
+                    label: behavior.label,
+                    emoji: behavior.emoji,
+                    note: note,
+                    timestamp: now.toISOString(),
+                    monthLabel: monthNames[now.getMonth()]
+                });
+            });
+
+            state.lastLoggedIds = newIds;
+            saveStateToDevice();
+
+            if (studentIds.length > 1) {
+                showToast(`All Houses: ${behavior.label}!`, behavior.emoji, true);
+            } else {
+                const st = state.students.find(s => s.id === studentIds[0]);
+                const house = st ? getStudentHouse(st) : null;
+                const prefix = behavior.type === 'glow' && house ? `+1 for ${house.name}! ` : '';
+                showToast(`${prefix}${st ? st.name : 'Wizard'}: ${behavior.label}`, behavior.emoji, true);
+            }
+
+            renderAll();
+        }
+
+        // ==========================================
+        // TAB 2: HOUSE CUP & YEARLY DATA
+        // ==========================================
+        function populateProgressStudentSelect() {
+            const select = document.getElementById('progress-student-select');
+            const currentVal = select.value || 'ALL';
+            select.innerHTML = `<option value="ALL">🏰 Whole Class (All Houses)</option>` +
+                state.students.map(s => {
+                    const h = getStudentHouse(s);
+                    return `<option value="${s.id}">${h.emoji} ${s.name} (${h.name})</option>`;
+                }).join('');
+            select.value = state.students.some(s => s.id === currentVal) || currentVal === 'ALL' ? currentVal : 'ALL';
+        }
+
+        function renderProgressView() {
+            populateProgressStudentSelect();
+            const studentId = document.getElementById('progress-student-select').value;
+            const timeframe = document.getElementById('progress-timeframe').value;
+
+            let filtered = state.logs.filter(l => studentId === 'ALL' || l.studentId === studentId);
+            if (timeframe === 'today') {
+                filtered = filtered.filter(l => isToday(l.timestamp));
+            } else if (timeframe === 'week') {
+                filtered = filtered.filter(l => isThisWeek(l.timestamp));
+            }
+
+            const glows = filtered.filter(l => l.type === 'glow').length;
+            const grows = filtered.filter(l => l.type === 'grow').length;
+            const total = glows + grows;
+            const ratio = total > 0 ? Math.round((glows / total) * 100) : 100;
+
+            document.getElementById('stat-glows').textContent = glows;
+            document.getElementById('stat-grows').textContent = grows;
+            document.getElementById('stat-ratio').textContent = `${ratio}%`;
+
+            // 1. Yearly Trend Chart (Always uses full year for selected student/class)
+            const yearLogs = state.logs.filter(l => studentId === 'ALL' || l.studentId === studentId);
+            const months = ['Sep', 'Oct', 'Nov', 'Dec'];
+            const monthlyStats = months.map(m => {
+                const mLogs = yearLogs.filter(l => l.monthLabel === m);
+                return {
+                    month: m,
+                    glows: mLogs.filter(l => l.type === 'glow').length,
+                    grows: mLogs.filter(l => l.type === 'grow').length
+                };
+            });
+
+            const maxVal = Math.max(4, ...monthlyStats.map(m => Math.max(m.glows, m.grows)));
+            document.getElementById('yearly-chart').innerHTML = monthlyStats.map(m => {
+                const glowH = Math.max(8, Math.round((m.glows / maxVal) * 100));
+                const growH = Math.max(8, Math.round((m.grows / maxVal) * 100));
+                return `
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <div class="w-full flex items-end justify-center gap-1.5 h-24">
+                            <div class="w-4 sm:w-5 bg-emerald-400 rounded-t-lg transition-all duration-300 relative group" style="height: ${glowH}%">
+                                <span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] font-bold text-emerald-700">${m.glows}</span>
+                            </div>
+                            <div class="w-4 sm:w-5 bg-amber-400 rounded-t-lg transition-all duration-300 relative group" style="height: ${growH}%">
+                                <span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] font-bold text-amber-700">${m.grows}</span>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">${m.month}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Top Behavior Patterns Breakdown
+            const counts = {};
+            filtered.forEach(l => {
+                const key = l.label;
+                if (!counts[key]) counts[key] = { label: l.label, emoji: l.emoji, type: l.type, count: 0 };
+                counts[key].count++;
+            });
+
+            const sortedPatterns = Object.values(counts).sort((a, b) => b.count - a.count).slice(0, 5);
+            const breakdownEl = document.getElementById('behavior-breakdown');
+
+            if (sortedPatterns.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No behaviors logged for this timeframe yet.</p>`;
+            } else {
+                const maxPattern = sortedPatterns[0].count;
+                breakdownEl.innerHTML = sortedPatterns.map(p => {
+                    const widthPct = Math.round((p.count / maxPattern) * 100);
+                    const barColor = p.type === 'glow' ? 'bg-emerald-400' : 'bg-amber-400';
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="text-slate-700">${p.emoji} ${p.label}</span>
+                                <span class="text-slate-500">${p.count}x</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 3. Recent Log History
+            const recent = [...filtered].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 15);
+            const logsEl = document.getElementById('recent-logs-list');
+
+            if (recent.length === 0) {
+                logsEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-4">No recent magical logs to display.</p>`;
+            } else {
+                logsEl.innerHTML = recent.map(log => {
+                    const st = state.students.find(s => s.id === log.studentId);
+                    const badgeClass = log.type === 'glow' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800';
+                    return `
+                        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#faf6ec] border border-amber-900/10">
+                            <div class="flex items-start gap-2.5">
+                                <span class="text-lg leading-none mt-0.5">${log.emoji}</span>
+                                <div>
+                                    <p class="text-xs font-bold text-stone-800">
+                                        ${studentId === 'ALL' && st ? `<span class="text-[#5c1622]">${st.name}</span> • ` : ''}${log.label}
+                                    </p>
+                                    ${log.note ? `<p class="text-xs text-stone-500 mt-0.5 italic">"${log.note}"</p>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${badgeClass}">${formatTime(log.timestamp)}</span>
+                                <button onclick="deleteLog('${log.id}')" title="Delete log" class="text-stone-300 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function deleteLog(logId) {
+            state.logs = state.logs.filter(l => l.id !== logId);
+            saveStateToDevice();
+            showToast('Log entry removed', '🗑️', false);
+            renderAll();
+        }
+
+        // ==========================================
+        // TAB 3: OWL POST (PARENT HUB)
+        // ==========================================
+        function setParentReportMode(mode) {
+            state.parentReportMode = mode;
+            const dailyBtn = document.getElementById('report-daily-btn');
+            const weeklyBtn = document.getElementById('report-weekly-btn');
+
+            if (mode === 'daily') {
+                dailyBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#4a1019] shadow-sm transition';
+                weeklyBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-stone-600 hover:text-stone-900 transition';
+            } else {
+                weeklyBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-[#4a1019] shadow-sm transition';
+                dailyBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-stone-600 hover:text-stone-900 transition';
+            }
+            renderParentHub();
+        }
+
+        function generateParentMessage(student, mode) {
+            const house = getStudentHouse(student);
+            const logs = state.logs.filter(l => {
+                if (l.studentId !== student.id) return false;
+                return mode === 'daily' ? isToday(l.timestamp) : isThisWeek(l.timestamp);
+            });
+
+            const glows = logs.filter(l => l.type === 'glow');
+            const grows = logs.filter(l => l.type === 'grow');
+            const greeting = student.parentName ? `Hi ${student.parentName}!` : `Hi there!`;
+            const periodText = mode === 'daily' ? 'today' : 'this week';
+
+            if (glows.length === 0 && grows.length === 0) {
+                return `🦉 Owl Post! ${greeting} ${student.name} had a wonderful, steady day ${periodText} in ${house.name} House! Let me know if you have any questions. ✨`;
+            }
+
+            const uniqueGlows = [...new Set(glows.map(g => g.label))];
+            const uniqueGrows = [...new Set(grows.map(g => g.label))];
+            const notes = logs.map(l => l.note).filter(Boolean);
+
+            let msg = `🦉 Owl Post! ${greeting} Here is ${student.name}'s Kindergarten update for ${periodText}: `;
+
+            if (glows.length > 0) {
+                msg += `⚡ ${student.name} earned ${glows.length} House Point${glows.length > 1 ? 's' : ''} for ${house.name} (${uniqueGlows.slice(0, 3).join(', ')})! `;
+            }
+
+            if (grows.length > 0) {
+                msg += `🪄 We are practicing our ${uniqueGrows.slice(0, 2).join(' and ')} together. `;
+            }
+
+            if (notes.length > 0) {
+                msg += `Quill note: "${notes[0]}" `;
+            }
+
+            msg += `Thank you for your magic & support! 💛`;
+            return msg;
+        }
+
+        function renderParentHub() {
+            const list = document.getElementById('parent-cards-list');
+            const sentCount = Object.values(state.sentParentToday).filter(Boolean).length;
+            document.getElementById('sent-counter').textContent = `${sentCount} owl${sentCount === 1 ? '' : 's'} sent`;
+
+            if (state.students.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-white border border-amber-900/15 rounded-2xl p-6 text-center space-y-2 shadow-sm">
+                        <div class="text-2xl">🦉</div>
+                        <p class="text-sm font-bold text-stone-800">No students sorted yet</p>
+                        <p class="text-xs text-stone-500">Add your students in the Sorting tab to auto-draft Owl Post updates.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.students.map(student => {
+                const house = getStudentHouse(student);
+                const draft = generateParentMessage(student, state.parentReportMode);
+                const isSent = !!state.sentParentToday[student.id];
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border ${isSent ? 'border-emerald-300 bg-emerald-50/20' : 'border-amber-900/15'} shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl border ${house.badgeBg} flex items-center justify-center text-lg">
+                                    ${house.emoji}
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-stone-900">${student.name} <span class="text-[11px] font-semibold text-stone-400">• ${house.name}</span></h3>
+                                    <p class="text-[11px] font-medium text-stone-500">Parent: ${student.parentName || 'Not set'}</p>
+                                </div>
+                            </div>
+                            <button onclick="toggleParentSent('${student.id}')" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${isSent ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-[#faf6ec] text-stone-600 border-amber-900/15 hover:bg-amber-50'}">
+                                ${isSent ? '🦉 Sent' : 'Mark Sent'}
+                            </button>
+                        </div>
+
+                        <textarea id="parent-msg-${student.id}" rows="3" class="w-full bg-[#faf6ec] border border-amber-900/15 rounded-xl p-2.5 text-xs text-stone-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/30">${draft}</textarea>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyParentMessage('${student.id}')" class="flex-1 bg-[#4a1019] hover:bg-[#5e1520] active:scale-[0.98] text-amber-200 border border-amber-500/40 font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <span>🦉</span>
+                                <span>Copy Owl Post</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyParentMessage(studentId) {
+            try {
+                const textarea = document.getElementById(`parent-msg-${studentId}`);
+                if (!textarea) return;
+
+                // Reliable iframe-compatible copy using document.execCommand('copy')
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+
+                state.sentParentToday[studentId] = true;
+                saveStateToDevice();
+                const st = state.students.find(s => s.id === studentId);
+                showToast(`Copied ${st ? st.name + "'s" : ''} update!`, '📋', false);
+                renderParentHub();
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showToast('Tap and hold text to copy', 'ℹ️', false);
+            }
+        }
+
+        function toggleParentSent(studentId) {
+            state.sentParentToday[studentId] = !state.sentParentToday[studentId];
+            saveStateToDevice();
+            renderParentHub();
+        }
+
+        // ==========================================
+        // TAB 4: SORTING HAT & ROSTER SETUP
+        // ==========================================
+        function renderSetupView() {
+            document.getElementById('roster-count').textContent = `${state.students.length} wizards`;
+            const list = document.getElementById('roster-list');
+
+            list.innerHTML = state.students.map(s => {
+                const h = getStudentHouse(s);
+                return `
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl border ${h.badgeBg} flex items-center justify-center text-base">${h.emoji}</span>
+                            <div>
+                                <p class="text-sm font-bold text-stone-900">${s.name} <span class="text-[11px] font-semibold text-stone-400">• ${h.name}</span></p>
+                                <p class="text-[11px] text-stone-400">Parent: ${s.parentName || '—'}</p>
+                            </div>
+                        </div>
+                        <button onclick="removeStudent('${s.id}')" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
+                            Remove
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addStudent() {
+            const nameInput = document.getElementById('new-student-name');
+            const parentInput = document.getElementById('new-student-parent');
+            const houseSelect = document.getElementById('new-student-house');
+            const name = nameInput.value.trim();
+            const parentName = parentInput.value.trim();
+
+            if (!name) {
+                showToast('Please enter a wizard name', '⚠️', false);
+                return;
+            }
+
+            let chosenHouse = houseSelect.value;
+            if (chosenHouse === 'AUTO') {
+                chosenHouse = HOUSE_KEYS[state.students.length % HOUSE_KEYS.length];
+            }
+
+            state.students.push({
+                id: 's_' + Date.now(),
+                name,
+                parentName,
+                house: chosenHouse
+            });
+
+            nameInput.value = '';
+            parentInput.value = '';
+            houseSelect.value = 'AUTO';
+            saveStateToDevice();
+            showToast(`🎩 Sorted ${name} into ${HOUSES[chosenHouse].name}!`, HOUSES[chosenHouse].emoji, false);
+            renderAll();
+        }
+
+        function removeStudent(studentId) {
+            const st = state.students.find(s => s.id === studentId);
+            state.students = state.students.filter(s => s.id !== studentId);
+            saveStateToDevice();
+            showToast(`Removed ${st ? st.name : 'wizard'}`, '🗑️', false);
+            renderAll();
+        }
+
+        function addBehaviorTag() {
+            const type = document.getElementById('new-behavior-type').value;
+            const input = document.getElementById('new-behavior-label');
+            const label = input.value.trim();
+
+            if (!label) {
+                showToast('Enter a deed or spell name first', '⚠️', false);
+                return;
+            }
+
+            state.behaviors.push({
+                id: 'b_' + Date.now(),
+                type,
+                emoji: type === 'glow' ? '⚡' : '🪄',
+                label
+            });
+
+            input.value = '';
+            saveStateToDevice();
+            showToast(`Added "${label}" to Spellbook`, '✨', false);
+        }
+
+        // ==========================================
+        // INITIALIZE APP
+        // ==========================================
+        function renderAll() {
+            renderStudentGrid();
+            if (state.activeTab === 'progress') renderProgressView();
+            if (state.activeTab === 'parents') renderParentHub();
+            if (state.activeTab === 'setup') renderSetupView();
+        }
+
+        window.onload = function () {
+            try {
+                const loadedFromDevice = loadStateFromDevice();
+                if (!loadedFromDevice) {
+                    seedInitialLogs();
+                    saveStateToDevice();
+                }
+                const todayStr = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+                document.getElementById('header-subtitle').textContent = `Great Hall • ${todayStr}`;
+                renderAll();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        };
+    </script>
+</body>
+</html>
