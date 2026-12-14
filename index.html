@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kinderwarts — Magical Behavior & Owl Post Hub</title>
+    <title>House Cup — Magical Behavior & Owl Post Hub</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cinzel (Magical Headers) & Inter (Clean UI) -->
@@ -66,7 +66,7 @@
                     ⚡
                 </div>
                 <div>
-                    <h1 class="text-base font-magic font-bold text-amber-200 tracking-wide leading-tight">Kinderwarts</h1>
+                    <h1 class="text-base font-magic font-bold text-amber-200 tracking-wide leading-tight">House Cup</h1>
                     <p id="header-subtitle" class="text-[11px] font-medium text-amber-100/80">Great Hall • Room 104</p>
                 </div>
             </div>
@@ -392,7 +392,7 @@
                     <div>
                         <h3 class="text-base font-magic font-bold text-[#4a1019]">🧹 Start Fresh</h3>
                         <p class="text-xs text-stone-600 mt-1 leading-relaxed">
-                            Choose how you want to reset Kinderwarts. Tip: Export a <strong>.JSON backup</strong> first if you want to keep your current records!
+                            Choose how you want to reset House Cup. Tip: Export a <strong>.JSON backup</strong> first if you want to keep your current records!
                         </p>
                     </div>
                     <button onclick="closeResetModal()" class="w-8 h-8 rounded-full bg-amber-900/10 text-stone-600 hover:bg-amber-900/20 flex items-center justify-center font-bold shrink-0">
@@ -425,8 +425,8 @@
     <!-- ========================================== -->
     <script>
         /**
-         * Kinderwarts In-Memory State
-         * Pre-populated with Kindergarten wizards sorted into the 4 Hogwarts Houses.
+         * House Cup In-Memory State
+         * Pre-populated with sample students sorted into the 4 Hogwarts Houses.
          */
         const HOUSES = {
             gryffindor: {
@@ -657,14 +657,14 @@
 
         function exportBackupJSON() {
             const payload = {
-                app: 'Kinderwarts',
+                app: 'House Cup',
                 version: 1,
                 exportedAt: new Date().toISOString(),
                 students: state.students,
                 behaviors: state.behaviors,
                 logs: state.logs
             };
-            const filename = `kinderwarts-backup-${getTodayDateKey()}.json`;
+            const filename = `house-cup-backup-${getTodayDateKey()}.json`;
             triggerFileDownload(filename, JSON.stringify(payload, null, 2), 'application/json');
             showToast('Backup file downloaded!', '💾', false);
         }
@@ -691,7 +691,7 @@
             });
 
             const csvContent = [headers.join(','), ...rows].join('\n');
-            const filename = `kinderwarts-logs-${getTodayDateKey()}.csv`;
+            const filename = `house-cup-logs-${getTodayDateKey()}.csv`;
             triggerFileDownload(filename, csvContent, 'text/csv;charset=utf-8;');
             showToast('Spreadsheet (.CSV) exported!', '📊', false);
         }
@@ -713,7 +713,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.logs)) {
-                        showToast('Invalid Kinderwarts backup file', '⚠️', false);
+                        showToast('Invalid House Cup backup file', '⚠️', false);
                         return;
                     }
                     state.students = parsed.students;
@@ -917,7 +917,7 @@
                     <div class="col-span-2 bg-white border border-amber-900/15 rounded-2xl p-6 text-center space-y-3 shadow-sm">
                         <div class="text-3xl">🎩</div>
                         <p class="text-sm font-bold text-stone-800">Your Great Hall is ready!</p>
-                        <p class="text-xs text-stone-500">Head to the Sorting tab to add your real Kindergarten students.</p>
+                        <p class="text-xs text-stone-500">Head to the Sorting tab to add your real students.</p>
                         <button onclick="switchTab('setup')" class="bg-[#4a1019] hover:bg-[#5e1520] text-amber-200 border border-amber-500/40 font-bold px-4 py-2 rounded-xl text-xs transition">
                             ✨ Sort My Class
                         </button>
@@ -1256,7 +1256,7 @@
             const uniqueGrows = [...new Set(grows.map(g => g.label))];
             const notes = logs.map(l => l.note).filter(Boolean);
 
-            let msg = `🦉 Owl Post! ${greeting} Here is ${student.name}'s Kindergarten update for ${periodText}: `;
+            let msg = `🦉 Owl Post! ${greeting} Here is ${student.name}'s classroom update for ${periodText}: `;
 
             if (glows.length > 0) {
                 msg += `⚡ ${student.name} earned ${glows.length} House Point${glows.length > 1 ? 's' : ''} for ${house.name} (${uniqueGlows.slice(0, 3).join(', ')})! `;
